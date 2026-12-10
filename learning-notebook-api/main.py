@@ -4,7 +4,7 @@
 # To create the project as a fastapi uv add "fastapi[standard]"
 # Run the server by uv run fastapi dev
 
-from fastapi import FastAPI
+from fastapi import FastAPI, HTTPException
 
 from pydantic import BaseModel
 
@@ -124,13 +124,23 @@ def get_term_by_id(term_id:int):
         if note["id"] == term_id:
             return note
 
-    return {"message":"Term not found"}
+    raise HTTPException(status_code = 404, detail = "Term not found")
 
 
 
 @app.post("/term",status_code=201)
 def add_term(note:Note):
-    new_note = {"id":len(notes)+1}
+    for existing in notes:
+        if existing["term"].lower() == note.term.lower():
+            raise HTTPException(status_code=409,detail="Term already exists")
+
+
+    new_id =1
+    for existing in notes:
+        if existing["id"]>= new_id:
+            new_id=existing["id"]+1
+    
+    new_note = {"id":new_id}
     new_note.update(note.model_dump())
     notes.append(new_note)
     return new_note
@@ -142,7 +152,7 @@ def update_term(term_id:int, changes:NoteUpdate):
             note.update(changes.model_dump(exclude_unset=True))
             return note
 
-    return {"message":"TERM NOT FOUND "}
+    raise HTTPException(status_code = 404, detail = "Term not found")
 
 @app.delete("/term/{term_id}",status_code = 204)
 def delete_term(term_id:int):
@@ -151,5 +161,5 @@ def delete_term(term_id:int):
             notes.remove(note)
             return note
 
-    return {"message":"Term not found"}
+    raise HTTPException(status_code = 404, detail = "Term not found")
 
