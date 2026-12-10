@@ -1,8 +1,11 @@
 from fastapi import FastAPI
+
+from . import database_models
 from .models import Product
+from .database import session,engine
 
 app = FastAPI()
-
+database_models.Base.metadata.create_all(bind=engine)
 @app.get("/")
 def root():
     return {"Welcome to the webpage"}
@@ -19,8 +22,19 @@ products = [
 
 ]
 
+def init_db():
+    db=session()
+    for product in products:
+        db.add(database_models.Product(**product.model_dump()))
+
+    db.commit()
+
+
+
 @app.get("/products")
 def get_all_products():
+    db = session()
+    db.query()
     return products
 
 @app.get("/products/{product_id}")
