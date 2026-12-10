@@ -30,3 +30,8 @@ def get_product_by_id(product_id:int):
             return product
 
     return "Product not found"
+
+@app.post("/product")
+def add_product(product: Product):
+    products.append(product)
+    return product
