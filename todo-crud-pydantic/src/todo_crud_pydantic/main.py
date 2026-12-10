@@ -47,7 +47,7 @@ def get_all_products(db:Session = Depends(get_db)):
 
 @app.get("/products/{product_id}")
 def get_product_by_id(product_id:int,db:Session = Depends(get_db)):
-    db_product = db.query(database_models.Product).filter(database_models.Product.id == id).first()
+    db_product = db.query(database_models.Product).filter(database_models.Product.id == product_id).first()
 
     if db_product:
         return db_product
@@ -55,6 +55,7 @@ def get_product_by_id(product_id:int,db:Session = Depends(get_db)):
         return "Product not found"
 
 @app.post("/product")
-def add_product(product: Product):
-    products.append(product)
+def add_product(product: Product,db:Session = Depends(get_db)):
+    db.add(database_models.Product(**product.model_dump()))
+    db.commit()
     return product
